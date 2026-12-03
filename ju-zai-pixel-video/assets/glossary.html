@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@@TITLE@@ · 术语放映室</title>
+<style>
+:root{color-scheme:light;--ink:#262c3e;--sub:#505c65;--paper:#fffaf0;--line:#cfc4b5;--accent:#135d50;--deep:#20283b}
+*{box-sizing:border-box}body{margin:0;background:#f3eee3;color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+header,main{max-width:1320px;margin:auto;padding:0 clamp(14px,3.2vw,48px)}header{padding-top:28px;padding-bottom:20px}
+.brand{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700;margin:0 0 5px}
+h1{font-size:clamp(26px,3.4vw,46px);margin:0;letter-spacing:-.04em;line-height:1.21}
+main{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(270px,1fr);gap:20px;align-items:start;padding-bottom:32px}
+.left,.catalog{min-width:0}.player{border:1px solid var(--deep);border-radius:12px;overflow:hidden;background:var(--deep);box-shadow:0 3px 0 #18203328}
+video{width:100%;aspect-ratio:16/9;display:block;background:var(--deep)}
+.detail,.catalog,details{border:1px solid var(--line);border-radius:12px;background:var(--paper)}.detail{margin:14px 0;padding:18px 22px}
+.eyebrow{font-size:13px;color:var(--accent);margin:0 0 8px}.detail h2{font-size:27px;line-height:1.15;margin:0 0 4px}
+.meaning{margin:0 0 16px;color:var(--sub);font-size:15px}.detail p.body{margin:6px 0;line-height:1.65}
+.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.actions a,.sources a{color:var(--accent);text-underline-offset:3px}
+button,input{font:inherit}button{cursor:pointer}#jump{border:0;border-radius:6px;color:white;background:var(--accent);padding:9px 14px;font-weight:650}
+.catalog{overflow:hidden}.search{padding:17px 18px 14px;border-bottom:1px solid var(--line)}
+.search label{font-size:19px;font-weight:700;display:block;margin-bottom:10px}.search small{color:var(--sub);font-weight:500;margin-left:6px}
+input{width:100%;border-radius:6px;border:1px solid #aa9f93;background:white;color:var(--ink);padding:9px 12px;min-height:42px}
+#list{max-height:65vh;overflow-y:auto;scrollbar-color:#b8b2a3 var(--paper)}.row{width:100%;border:0;border-bottom:1px solid #e5ddd0;background:transparent;text-align:left;color:var(--ink);padding:10px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.row span{display:block}.row .gloss{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.45}.row strong{overflow-wrap:anywhere}
+.row time{font:13px ui-monospace,monospace;color:var(--accent)}.row:hover,.row[aria-current=true]{background:#e1eee6}
+:focus-visible{outline:3px solid #df8023;outline-offset:-3px}
+.empty{padding:0 18px;color:var(--sub)}details{padding:12px 16px;margin-top:12px;color:var(--sub);line-height:1.6;font-size:14px}summary{cursor:pointer;color:var(--ink);font-weight:650}
+.sources{margin-bottom:2px;padding-inline-start:22px}
+@media(max-width:780px){main{grid-template-columns:1fr;gap:14px}.detail{padding:14px 16px}.catalog{grid-row:2}#list{max-height:44vh}header{padding-top:18px;padding-bottom:13px}h1{font-size:29px}}
+</style>
+<header><p class="brand">桔了个仔　／　术语放映室</p><h1>@@TITLE@@</h1></header>
+<main><section class="left" aria-label="视频与词条"><div class="player"><video id="film" controls playsinline preload="metadata" poster="@@POSTER@@" src="@@FILM@@"></video></div>
+<article class="detail"><p class="eyebrow" id="context"></p><h2 id="term"></h2><p class="meaning" id="meaning"></p>
+<p class="body" id="example"></p><p class="body" id="distinction"></p>
+<div class="actions"><button id="jump" type="button">▶ 重看这一幕</button><a href="@@SRT@@" download>下载中文字幕</a></div></article>
+<details id="refs" hidden><summary>算例与资料来源</summary><p id="note"></p><ul id="sources" class="sources"></ul></details></section>
+<aside class="catalog"><div class="search"><label for="q">查术语 <small id="count">@@COUNT@@ 条</small></label>
+<input type="search" id="q" placeholder="输入英文缩写或中文意思" autocomplete="off"></div><div id="list" aria-label="术语列表"></div></aside></main>
+<script id="payload" type="application/json">@@PAYLOAD@@</script>
+<script>
+const data=JSON.parse(document.getElementById('payload').textContent);
+const entries=data.entries, el=id=>document.getElementById(id), film=el('film'), list=el('list');
+const fmt=n=>Math.floor(n/60).toString().padStart(2,'0')+':'+Math.floor(n%60).toString().padStart(2,'0');
+let current=entries[0];
+function show(item){current=item;el('context').textContent=item.chapter+'　·　'+fmt(item.start);
+  for(const k of ['term','meaning','example','distinction'])el(k).textContent=item[k];
+  for(const b of list.querySelectorAll('button'))b.setAttribute('aria-current',String(Number(b.dataset.i)===entries.indexOf(item)));}
+function playHere(){const time=current.start;const start=()=>{film.currentTime=time;film.play().catch(()=>{});};
+  if(film.readyState>=1)start();else film.addEventListener('loadedmetadata',start,{once:true});}
+function makeRow(item,i){const b=document.createElement('button');b.className='row';b.type='button';b.dataset.i=i;b.setAttribute('aria-current',String(item===current));
+  const block=document.createElement('span'),t=document.createElement('strong'),meaning=document.createElement('span'),clock=document.createElement('time');
+  t.textContent=item.term;meaning.className='gloss';meaning.textContent=item.meaning;clock.textContent=fmt(item.start);
+  block.append(t,meaning);b.append(block,clock);b.addEventListener('click',()=>{show(item);playHere();});return b;}
+function search(){const needle=el('q').value.toLowerCase().trim();list.replaceChildren();let count=0;
+  entries.forEach((item,i)=>{if([item.term,item.meaning,item.chapter].some(s=>s.toLowerCase().includes(needle))){list.append(makeRow(item,i));count++;}});
+  el('count').textContent=(needle?count+' / '+entries.length:entries.length)+' 条';
+  if(!count){const p=document.createElement('p');p.className='empty';p.textContent='没找到这个词。可以试试中文意思。';list.append(p);}}
+el('q').addEventListener('input',search);el('jump').addEventListener('click',playHere);search();show(current);
+if(data.note||data.sources.length){el('refs').hidden=false;el('note').textContent=data.note;
+  for(const item of data.sources){const li=document.createElement('li'),a=document.createElement('a');a.href=item.url;a.textContent=item.title;a.target='_blank';a.rel='noopener noreferrer';li.append(a);el('sources').append(li);}}
+</script></html>

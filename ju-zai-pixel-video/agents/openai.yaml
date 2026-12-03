@@ -1,0 +1,4 @@
+interface:
+  display_name: "桔了个仔 · 像素视频"
+  short_description: "把科技、商业等选题做成小橙与桔哥的双人像素故事，制作配音、动画、分年代配乐和清晰字幕"
+  default_prompt: "用 $ju-zai-pixel-video 把这个选题做成一集约七分钟的桔了个仔双人像素动画。"

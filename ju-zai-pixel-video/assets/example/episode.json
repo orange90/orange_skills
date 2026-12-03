@@ -1,0 +1,14 @@
+{
+  "title": "一张猫展票，\n谁收了两回钱？",
+  "subtitle": "桔仔柜台的第十七号收据",
+  "chapters": [
+    {"name":"纸票柜台","music":"chamber","cues":[
+      {"speaker":"小橙","text":"桔哥，我只买了一张猫展票。柜台怎么吐出两张收据？","shot":"slips"},
+      {"speaker":"桔哥","text":"头一下没回音，我又按了一下。你瞧，两回都盖了章。","shot":"stamp","fx":[{"p":0.35,"kind":"click"},{"p":0.72,"kind":"click"}]}
+    ]},
+    {"name":"重试同一笔订单","music":"synth","cues":[
+      {"speaker":"小橙","text":"再试一次。两张纸都写十七号，盯着账本看。","shot":"ledger","fx":[{"p":0.55,"kind":"paper"}]},
+      {"speaker":"桔哥","text":"这回认单号了。手按两下，账上只收一次。桔仔，你可以进场啦。","shot":"gate","subs":[{"at":0,"text":"这回认单号了。"},{"at":1.809541,"text":"手按两下，账上只收一次。"},{"at":4.773791,"text":"桔仔，你可以进场啦。"}],"fx":[{"p":0.65,"kind":"bell"}]}
+    ]}
+  ]
+}
